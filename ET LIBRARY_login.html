@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ET LIBRARY Login Page</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            overflow-x: hidden;
+            padding: 20px;
+        }
+        
+        .container {
+            position: relative;
+            width: 100%;
+            max-width: 850px;
+            height: 550px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -50%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            transform: skewX(-15deg);
+            pointer-events: none;
+        }
+        
+        .form-container {
+            position: absolute;
+            top: 0;
+            height: 100%;
+            width: 50%;
+            transition: transform 0.6s ease-in-out;
+        }
+        
+        .sign-in-container {
+            left: 0;
+            z-index: 2;
+        }
+        
+        .sign-up-container {
+            left: 0;
+            opacity: 0;
+            z-index: 1;
+        }
+        
+        .container.right-panel-active .sign-in-container {
+            transform: translateX(100%);
+        }
+        
+        .container.right-panel-active .sign-up-container {
+            transform: translateX(100%);
+            opacity: 1;
+            z-index: 5;
+        }
+        
+        .form {
+            background: rgba(255, 255, 255, 0.9);
+            display: flex;
+            flex-direction: column;
+            padding: 0 50px;
+            height: 100%;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+        
+        .sign-up-form {
+            background: rgba(255, 255, 255, 0.95);
+        }
+        
+        h1 {
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        
+        .input-group {
+            position: relative;
+            margin: 15px 0;
+            width: 100%;
+        }
+        
+        input {
+            background: #f5f5f5;
+            border: none;
+            padding: 15px 15px 15px 45px;
+            width: 100%;
+            border-radius: 10px;
+            outline: none;
+            font-size: 16px;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+        
+        input:focus {
+            border-color: #6a11cb;
+            background: white;
+            box-shadow: 0 0 10px rgba(106, 17, 203, 0.2);
+        }
+        
+        .input-group i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #888;
+            transition: color 0.3s;
+        }
+        
+        input:focus + i {
+            color: #6a11cb;
+        }
+        
+        button {
+            border-radius: 50px;
+            border: none;
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            padding: 15px 45px;
+            margin: 20px 0;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .social-container {
+            margin: 20px 0;
+        }
+        
+        .social-container a {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 5px;
+            height: 40px;
+            width: 40px;
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            border-radius: 50%;
+            color: white;
+            text-decoration: none;
+            transition: transform 0.3s;
+        }
+        
+        .social-container a:hover {
+            transform: scale(1.1);
+        }
+        
+        .forgot-password {
+            color: #666;
+            font-size: 14px;
+            text-decoration: none;
+            margin-top: 15px;
+            display: inline-block;
+        }
+        
+        .forgot-password:hover {
+            color: #6a11cb;
+            text-decoration: underline;
+        }
+        
+        .overlay-container {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 50%;
+            height: 100%;
+            overflow: hidden;
+            transition: transform 0.6s ease-in-out;
+            z-index: 100;
+        }
+        
+        .container.right-panel-active .overlay-container {
+            transform: translateX(-100%);
+        }
+        
+        .overlay {
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            background-size: 200% 200%;
+            background-position: 0% 0%;
+            color: #FFFFFF;
+            position: relative;
+            left: -100%;
+            height: 100%;
+            width: 200%;
+            transform: translateX(0);
+            transition: transform 0.6s ease-in-out;
+            animation: gradientShift 10s ease infinite;
+        }
+        
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .container.right-panel-active .overlay {
+            transform: translateX(50%);
+        }
+        
+        .overlay-panel {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 0 40px;
+            text-align: center;
+            top: 0;
+            height: 100%;
+            width: 50%;
+            transition: transform 0.6s ease-in-out;
+        }
+        
+        .overlay-left {
+            left: 0;
+            transform: translateX(-20%);
+        }
+        
+        .container.right-panel-active .overlay-left {
+            transform: translateX(0);
+        }
+        
+        .overlay-right {
+            right: 0;
+            transform: translateX(0);
+        }
+        
+        .container.right-panel-active .overlay-right {
+            transform: translateX(20%);
+        }
+        
+        .overlay-panel h1 {
+            color: white;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+        
+        .overlay-panel p {
+            font-size: 16px;
+            line-height: 1.5;
+            margin-bottom: 30px;
+            max-width: 300px;
+        }
+        
+        .ghost {
+            background: transparent;
+            border: 2px solid white;
+        }
+        
+        .floating-elements {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            overflow: hidden;
+            z-index: -1;
+            pointer-events: none;
+        }
+        
+        .floating-element {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 15s infinite linear;
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) rotate(720deg);
+                opacity: 0;
+            }
+        }
+        
+        .toggle-password {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #888;
+            background: none;
+            border: none;
+            padding: 0;
+            font-size: 16px;
+        }
+        
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.7);
+            transform: scale(0);
+            animation: ripple-animation 0.6s linear;
+            pointer-events: none;
+        }
+        
+        @keyframes ripple-animation {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+        
+        span {
+            color: #666;
+            font-size: 14px;
+            margin: 10px 0;
+        }
+        
+        /* Mobile Responsiveness */
+        @media (max-width: 768px) {
+            .container {
+                height: auto;
+                max-width: 90%;
+                margin: 20px auto;
+            }
+            
+            .form-container {
+                position: relative;
+                width: 100%;
+                height: auto;
+                padding: 30px 0;
+            }
+            
+            .sign-in-container, .sign-up-container {
+                position: relative;
+                width: 100%;
+                opacity: 1;
+                transform: none !important;
+            }
+            
+            .sign-up-container {
+                display: none;
+            }
+            
+            .container.right-panel-active .sign-in-container {
+                display: none;
+            }
+            
+            .container.right-panel-active .sign-up-container {
+                display: block;
+            }
+            
+            .overlay-container {
+                display: none;
+            }
+            
+            .form {
+                padding: 0 30px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .form {
+                padding: 0 20px;
+            }
+            
+            input {
+                padding: 12px 12px 12px 40px;
+                font-size: 14px;
+            }
+            
+            button {
+                padding: 12px 30px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating background elements -->
+    <div class="floating-elements" id="floatingElements"></div>
+    
+    <!-- Main container -->
+    <div class="container" id="container">
+        <!-- Sign Up Form -->
+        <div class="form-container sign-up-container">
+            <form class="form sign-up-form" id="signUpForm">
+                <h1>Create Account</h1>
+                <div class="social-container">
+                    <a href="#" class="social" aria-label="Sign up with Facebook"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" class="social" aria-label="Sign up with Google"><i class="fab fa-google-plus-g"></i></a>
+                    <a href="#" class="social" aria-label="Sign up with LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                </div>
+                <span>or use your email for registration</span>
+                
+                <div class="input-group">
+                    <input type="text" id="signupName" placeholder="Name" required>
+                    <i class="fas fa-user"></i>
+                </div>
+                
+                <div class="input-group">
+                    <input type="email" id="signupEmail" placeholder="Email" required>
+                    <i class="fas fa-envelope"></i>
+                </div>
+                
+                <div class="input-group">
+                    <input type="password" id="signupPassword" placeholder="Password" minlength="6" required>
+                    <i class="fas fa-lock"></i>
+                    <button type="button" class="toggle-password" id="toggleSignupPassword" aria-label="Toggle password visibility">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+                
+                <button type="submit">Next</button>
+            </form>
+        </div>
+        
+        <!-- Sign In Form -->
+        <div class="form-container sign-in-container">
+            <form class="form" id="signInForm">
+                <h1>Login</h1>
+                <div class="social-container">
+                    <a href="#" class="social" aria-label="Sign in with Facebook"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" class="social" aria-label="Sign in with Google"><i class="fab fa-google-plus-g"></i></a>
+                    <a href="#" class="social" aria-label="Sign in with LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                </div>
+                <span>or use your account</span>
+                
+                <div class="input-group">
+                    <input type="email" id="signinEmail" placeholder="Email" required>
+                    <i class="fas fa-envelope"></i>
+                </div>
+                
+                <div class="input-group">
+                    <input type="password" id="signinPassword" placeholder="Password" required>
+                    <i class="fas fa-lock"></i>
+                    <button type="button" class="toggle-password" id="toggleSigninPassword" aria-label="Toggle password visibility">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+                
+                <a href="#" class="forgot-password">Forgot your password?</a>
+                <button type="submit">LogIn</button>
+                  <a href="#" class="login"> I don't have an account  </a>
+            </form>
+        </div>
+        
+        <!-- Overlay Container -->
+        <div class="overlay-container">
+            <div class="overlay">
+                <div class="overlay-panel overlay-left">
+                    <h1>Welcome Back!</h1>
+                    <p>To keep connected with us please login with your personal info</p>
+                    <button class="ghost" id="signIn" type="button">Sign In</button>
+                </div>
+                <div class="overlay-panel overlay-right">
+                    <h1>Hello, Friend!</h1>
+                    <p>Enter your personal details and start your journey with us</p>
+                    <button class="ghost" id="signUp" type="button">Sign Up</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const signUpButton = document.getElementById('signUp');
+        const signInButton = document.getElementById('signIn');
+        const container = document.getElementById('container');
+        const signInForm = document.getElementById('signInForm');
+        const signUpForm = document.getElementById('signUpForm');
+        const toggleSigninPassword = document.getElementById('toggleSigninPassword');
+        const toggleSignupPassword = document.getElementById('toggleSignupPassword');
+        const signinPassword = document.getElementById('signinPassword');
+        const signupPassword = document.getElementById('signupPassword');
+        const floatingElements = document.getElementById('floatingElements');
+        
+        // Event Listeners for switching between sign in and sign up
+        signUpButton.addEventListener('click', () => {
+            container.classList.add('right-panel-active');
+        });
+        
+        signInButton.addEventListener('click', () => {
+            container.classList.remove('right-panel-active');
+        });
+        
+        // Toggle password visibility
+        function togglePasswordVisibility(passwordField, toggleButton) {
+            const type = passwordField.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordField.setAttribute('type', type);
+            const icon = toggleButton.querySelector('i');
+            icon.className = type === 'password' ? 'fas fa-eye' : 'fas fa-eye-slash';
+        }
+        
+        toggleSigninPassword.addEventListener('click', () => {
+            togglePasswordVisibility(signinPassword, toggleSigninPassword);
+        });
+        
+        toggleSignupPassword.addEventListener('click', () => {
+            togglePasswordVisibility(signupPassword, toggleSignupPassword);
+        });
+        
+        // Form submission handling
+        signInForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('signinEmail').value.trim();
+            const password = document.getElementById('signinPassword').value;
+            
+            // Validation
+            if (!validateEmail(email)) {
+                showAlert('Please enter a valid email address', 'error');
+                return;
+            }
+            
+            if (!password) {
+                showAlert('Please enter your password', 'error');
+                return;
+            }
+            
+            // In a real application, you would send this to a server
+            console.log('Sign In Attempt:', { email, password });
+            
+            // Show success message
+            showAlert('Sign in successful! (This is a demo)', 'success');
+            
+            // Reset form
+            signInForm.reset();
+        });
+        
+        signUpForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('signupName').value.trim();
+            const email = document.getElementById('signupEmail').value.trim();
+            const password = document.getElementById('signupPassword').value;
+            
+            // Validation
+            if (!name) {
+                showAlert('Please enter your name', 'error');
+                return;
+            }
+            
+            if (!validateEmail(email)) {
+                showAlert('Please enter a valid email address', 'error');
+                return;
+            }
+            
+            if (password.length < 6) {
+                showAlert('Password must be at least 6 characters long', 'error');
+                return;
+            }
+            
+            // In a real application, you would send this to a server
+            console.log('Sign Up Attempt:', { name, email, password });
+            
+            // Show success message
+            showAlert('Account created successfully! (This is a demo)', 'success');
+            
+            // Reset form
+            signUpForm.reset();
+            
+            // Switch to sign in after successful registration
+            setTimeout(() => {
+                container.classList.remove('right-panel-active');
+            }, 1500);
+        });
+        
+        // Email validation function
+        function validateEmail(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+        
+        // Alert function
+        function showAlert(message, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.textContent = message;
+            alertDiv.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px 25px;
+                border-radius: 10px;
+                color: white;
+                font-weight: 600;
+                z-index: 1000;
+                transform: translateX(150%);
+                transition: transform 0.3s ease;
+                background: ${type === 'error' ? '#e74c3c' : '#2ecc71'};
+                box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            `;
+            
+            document.body.appendChild(alertDiv);
+            
+            // Show alert
+            setTimeout(() => {
+                alertDiv.style.transform = 'translateX(0)';
+            }, 10);
+            
+            // Hide and remove alert after 3 seconds
+            setTimeout(() => {
+                alertDiv.style.transform = 'translateX(150%)';
+                setTimeout(() => {
+                    document.body.removeChild(alertDiv);
+                }, 300);
+            }, 3000);
+        }
+        
+        // Create floating background elements
+        function createFloatingElements() {
+            const colors = [
+                'rgba(255, 255, 255, 0.1)',
+                'rgba(106, 17, 203, 0.1)',
+                'rgba(37, 117, 252, 0.1)',
+                'rgba(255, 255, 255, 0.05)'
+            ];
+            
+            for (let i = 0; i < 15; i++) {
+                const element = document.createElement('div');
+                element.classList.add('floating-element');
+                
+                // Random size between 20px and 80px
+                const size = Math.random() * 60 + 20;
+                element.style.width = `${size}px`;
+                element.style.height = `${size}px`;
+                
+                // Random position
+                element.style.left = `${Math.random() * 100}%`;
+                
+                // Random color
+                element.style.background = colors[Math.floor(Math.random() * colors.length)];
+                
+                // Random animation duration and delay
+                const duration = Math.random() * 15 + 10;
+                const delay = Math.random() * 5;
+                element.style.animationDuration = `${duration}s`;
+                element.style.animationDelay = `${delay}s`;
+                
+                floatingElements.appendChild(element);
+            }
+        }
+        
+        // Ripple effect for buttons
+        function createRipple(event) {
+            const button = event.currentTarget;
+            const circle = document.createElement("span");
+            const diameter = Math.max(button.clientWidth, button.clientHeight);
+            const radius = diameter / 2;
+            
+            circle.style.width = circle.style.height = `${diameter}px`;
+            circle.style.left = `${event.clientX - button.getBoundingClientRect().left - radius}px`;
+            circle.style.top = `${event.clientY - button.getBoundingClientRect().top - radius}px`;
+            circle.classList.add("ripple");
+            
+            const ripple = button.getElementsByClassName("ripple")[0];
+            if (ripple) {
+                ripple.remove();
+            }
+            
+            button.appendChild(circle);
+        }
+        
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', () => {
+            createFloatingElements();
+            
+            // Add ripple effect to all buttons
+            const buttons = document.querySelectorAll('button');
+            buttons.forEach(button => {
+                button.addEventListener('click', createRipple);
+            });
+            
+            // Focus on first input when switching forms
+            signUpButton.addEventListener('click', () => {
+                setTimeout(() => {
+                    document.getElementById('signupName').focus();
+                }, 600);
+            });
+            
+            signInButton.addEventListener('click', () => {
+                setTimeout(() => {
+                    document.getElementById('signinEmail').focus();
+                }, 600);
+            });
+        });
+    </script>
+</body>
+</html>
