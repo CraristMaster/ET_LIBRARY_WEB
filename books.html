@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ET LIBRARY - Browse Books</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../styles/main.css">
+    <link rel="stylesheet" href="../styles/user.css">
+    <style>
+        .books-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .search-container {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .search-box {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .search-box input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #eee;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+        
+        .filters {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-btn {
+            padding: 8px 20px;
+            background: #f8f9fa;
+            border: 2px solid #eee;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .filter-btn.active {
+            background: #6a11cb;
+            color: white;
+            border-color: #6a11cb;
+        }
+        
+        .book-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 25px;
+        }
+        
+        .book-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+        }
+        
+        .book-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .book-cover {
+            height: 180px;
+            background: linear-gradient(135deg, #6a11cb, #2575fc);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 48px;
+        }
+        
+        .book-info {
+            padding: 20px;
+        }
+        
+        .book-title {
+            font-weight: 700;
+            font-size: 18px;
+            margin-bottom: 5px;
+            color: #333;
+        }
+        
+        .book-author {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        
+        .book-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: #888;
+            margin-bottom: 15px;
+        }
+        
+        .book-status {
+            padding: 5px 12px;
+            border-radius: 50px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        
+        .status-available {
+            background: rgba(46, 204, 113, 0.2);
+            color: #27ae60;
+        }
+        
+        .status-borrowed {
+            background: rgba(231, 76, 60, 0.2);
+            color: #c0392b;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 40px;
+        }
+        
+        .page-btn {
+            padding: 10px 20px;
+            background: white;
+            border: 2px solid #eee;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+        
+        .page-btn.active {
+            background: #6a11cb;
+            color: white;
+            border-color: #6a11cb;
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-elements" id="floatingElements"></div>
+    
+    <header>
+        <div class="nav-container">
+            <a href="../index.html" class="logo">
+                <i class="fas fa-book-open"></i>
+                ET LIBRARY
+            </a>
+            
+            <nav>
+                <ul>
+                    <li><a href="student-dashboard.html"><i class="fas fa-home"></i> Home</a></li>
+                    <li><a href="interactive.html"><i class="fas fa-gamepad"></i> Interactive</a></li>
+                    <li><a href="#" class="active"><i class="fas fa-book"></i> Books</a></li>
+                    <li><a href="study-groups.html"><i class="fas fa-users"></i> Study Groups</a></li>
+                    <li><a href="exams.html"><i class="fas fa-file-alt"></i> Exams</a></li>
+                    <li><a href="online-lessons.html"><i class="fas fa-video"></i> Online Lessons</a></li>
+                    <li><a href="workspace.html"><i class="fas fa-desktop"></i> Workspace</a></li>
+                </ul>
+            </nav>
+            
+            <div class="user-actions">
+                <div class="user-profile" onclick="toggleUserMenu()">
+                    <img src="https://ui-avatars.com/api/?name=Student+User&background=6a11cb&color=fff" alt="User">
+                    <span>Student User</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <div class="main-content">
+        <div class="books-header">
+            <h1 style="color: white;">Browse Library Books</h1>
+            <button class="btn" onclick="showAdvancedSearch()"><i class="fas fa-search"></i> Advanced Search</button>
+        </div>
+        
+        <div class="search-container">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Search by title, author, ISBN, or keywords...">
+                <button class="btn" onclick="searchBooks()">Search</button>
+            </div>
+            
+            <div class="filters">
+                <span class="filter-btn active" onclick="setFilter('all')">All Books</span>
+                <span class="filter-btn" onclick="setFilter('available')">Available Now</span>
+                <span class="filter-btn" onclick="setFilter('fiction')">Fiction</span>
+                <span class="filter-btn" onclick="setFilter('non-fiction')">Non-Fiction</span>
+                <span class="filter-btn" onclick="setFilter('science')">Science</span>
+                <span class="filter-btn" onclick="setFilter('technology')">Technology</span>
+                <span class="filter-btn" onclick="setFilter('recent')">Recently Added</span>
+            </div>
+        </div>
+        
+        <div class="book-grid" id="booksGrid">
+            <!-- Books will be loaded here -->
+        </div>
+        
+        <div class="pagination">
+            <button class="page-btn" onclick="changePage(-1)"><i class="fas fa-chevron-left"></i></button>
+            <button class="page-btn active">1</button>
+            <button class="page-btn">2</button>
+            <button class="page-btn">3</button>
+            <button class="page-btn">4</button>
+            <button class="page-btn" onclick="changePage(1)"><i class="fas fa-chevron-right"></i></button>
+        </div>
+    </div>
+    
+    <!-- Borrow Modal -->
+    <div id="borrowModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeBorrowModal()">&times;</button>
+            <h2 id="modalBookTitle">Borrow Book</h2>
+            <p id="modalBookAuthor"></p>
+            
+            <div class="form-group">
+                <label>Select Duration</label>
+                <select id="borrowDuration">
+                    <option value="7">1 Week</option>
+                    <option value="14" selected>2 Weeks</option>
+                    <option value="30">1 Month</option>
+                    <option value="60">2 Months</option>
+                </select>
+            </div>
+            
+            <button class="btn" style="width: 100%;" onclick="confirmBorrow()">
+                <i class="fas fa-check"></i> Confirm Borrow
+            </button>
+        </div>
+    </div>
+    
+    <script src="../scripts/books.js"></script>
+    <script>
+        let currentBook = null;
+        
+        function showAdvancedSearch() {
+            alert('Advanced search modal would open here');
+        }
+        
+        function searchBooks() {
+            const searchTerm = document.getElementById('searchInput').value;
+            alert(`Searching for: ${searchTerm}`);
+            // In real app, this would filter books
+        }
+        
+        function setFilter(filter) {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Filter books based on selection
+            alert(`Filter set to: ${filter}`);
+        }
+        
+        function borrowBook(bookId, title, author) {
+            currentBook = { id: bookId, title, author };
+            document.getElementById('modalBookTitle').textContent = `Borrow "${title}"`;
+            document.getElementById('modalBookAuthor').textContent = `by ${author}`;
+            document.getElementById('borrowModal').style.display = 'flex';
+        }
+        
+        function closeBorrowModal() {
+            document.getElementById('borrowModal').style.display = 'none';
+        }
+        
+        function confirmBorrow() {
+            const duration = document.getElementById('borrowDuration').value;
+            alert(`Book "${currentBook.title}" borrowed for ${duration} days!`);
+            closeBorrowModal();
+        }
+        
+        function changePage(direction) {
+            alert(`Navigate to page ${direction > 0 ? 'next' : 'previous'}`);
+        }
+        
+        // Sample books data
+        const books = [
+            { id: 1, title: "The Silent Echo", author: "Amanda Richardson", year: 2023, genre: "Fiction", status: "available" },
+            { id: 2, title: "Quantum Principles", author: "Dr. Marcus Chen", year: 2022, genre: "Science", status: "borrowed" },
+            { id: 3, title: "Ancient Civilizations", author: "Sarah Johnson", year: 2021, genre: "History", status: "available" },
+            { id: 4, title: "The Art of Code", author: "Alex Rivera", year: 2023, genre: "Technology", status: "available" },
+            { id: 5, title: "The Midnight Library", author: "Matt Haig", year: 2020, genre: "Fiction", status: "available" },
+            { id: 6, title: "Sapiens: A Brief History", author: "Yuval Noah Harari", year: 2011, genre: "History", status: "borrowed" },
+            { id: 7, title: "The Psychology of Money", author: "Morgan Housel", year: 2020, genre: "Non-Fiction", status: "available" },
+            { id: 8, title: "Clean Code", author: "Robert C. Martin", year: 2008, genre: "Technology", status: "available" }
+        ];
+        
+        // Load books on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const booksGrid = document.getElementById('booksGrid');
+            
+            books.forEach(book => {
+                const bookCard = document.createElement('div');
+                bookCard.className = 'book-card';
+                bookCard.innerHTML = `
+                    <div class="book-cover">
+                        <i class="fas fa-book"></i>
+                    </div>
+                    <div class="book-info">
+                        <div class="book-title">${book.title}</div>
+                        <div class="book-author">${book.author}</div>
+                        <div class="book-meta">
+                            <span>${book.year}</span>
+                            <span>${book.genre}</span>
+                        </div>
+                        <span class="book-status ${book.status === 'available' ? 'status-available' : 'status-borrowed'}">
+                            ${book.status === 'available' ? 'Available' : 'Borrowed'}
+                        </span>
+                        <button class="btn" style="width: 100%; margin-top: 10px;" 
+                                onclick="borrowBook(${book.id}, '${book.title}', '${book.author}')"
+                                ${book.status === 'borrowed' ? 'disabled' : ''}>
+                            <i class="fas fa-hand-holding"></i> 
+                            ${book.status === 'available' ? 'Borrow Book' : 'Currently Unavailable'}
+                        </button>
+                    </div>
+                `;
+                
+                booksGrid.appendChild(bookCard);
+            });
+        });
+    </script>
+</body>
+</html>
